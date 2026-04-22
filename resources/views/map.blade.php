@@ -189,10 +189,6 @@
             console.log(type);
             console.log(geojson);
             console.log(wkt);
-
-            // =========================
-            // HANDLE POLYGON (FIX)
-            // =========================
             if (type === 'polygon' || type === 'rectangle') {
 
                 // Pastikan hasil rectangle tetap polygon
@@ -232,6 +228,92 @@
                 });
             }
         });
+        // GeoJSON Points
+        var points = L.geoJSON(null, {
+            // Style
+
+            // onEachFeature
+            onEachFeature: function (feature, layer) {
+                // variable popup content
+                var popup_content = "Nama: " + feature.properties.name + "<br>" +
+                    "Deskripsi: " + feature.properties.description + "<br>" +
+                    "Dibuat:" + feature.properties.created_at + "<br>";
+
+                layer.on({
+                    click: function (e) {
+                        points.bindPopup(popup_content);
+                    },
+                });
+            },
+
+        });
+        $.getJSON("{{route('geojson.points')}} ",
+            function (data) {
+                points.addData(data);
+                map.addLayer(points);
+            });
+        // GeoJSON Polyline
+        var polyline = L.geoJSON(null, {
+            // Style
+
+            // onEachFeature
+            onEachFeature: function (feature, layer) {
+                // variable popup content
+                var popup_content = "Nama: " + feature.properties.name + "<br>" +
+                    "Deskripsi: " + feature.properties.description + "<br>" +
+                    "Dibuat:" + feature.properties.created_at + "<br>";
+
+                layer.on({
+                    click: function (e) {
+                        polyline.bindPopup(popup_content);
+                    },
+                });
+            },
+
+        });
+        $.getJSON("{{route('geojson.polyline')}} ",
+            function (data) {
+                polyline.addData(data);
+                map.addLayer(polyline);
+            });
+
+        // GeoJSON Polygon
+        var polygon = L.geoJSON(null, {
+            // Style
+
+            // onEachFeature
+            onEachFeature: function (feature, layer) {
+                // variable popup content
+                var popup_content = "Nama: " + feature.properties.name + "<br>" +
+                    "Deskripsi: " + feature.properties.description + "<br>" +
+                    "Dibuat:" + feature.properties.created_at + "<br>";
+
+                layer.on({
+                    click: function (e) {
+                        polygon.bindPopup(popup_content);
+                    },
+                });
+            },
+
+        });
+        $.getJSON("{{route('geojson.polygon')}} ",
+            function (data) {
+                polygon.addData(data);
+                map.addLayer(polygon);
+            });
+
+        // Control Layer
+        var baseMaps = {
+        };
+
+        var overlayMaps = {
+            "Points": points,
+            "Polyline": polyline,
+            "Polygon": polygon,
+        };
+
+        var controllayer = L.control.layers(baseMaps, overlayMaps);
+        controllayer.addTo(map);
     </script>
 
 @endsection
