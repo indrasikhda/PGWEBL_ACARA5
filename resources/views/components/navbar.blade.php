@@ -7,16 +7,16 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav">
                     <li class="nav-item">
-                        <a class="nav-link active" aria-current="page" href="{{ route('home') }}">Beranda</a>
+                        <a class="nav-link active" aria-current="page" href="{{ route('home') }}"><i class="fa-solid fa-house"></i> Beranda</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ route('peta') }}">Peta</a>
+                        <a class="nav-link" href="{{ route('peta') }}"> <i class="fa-solid fa-map-location-dot"></i>Peta</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ route('tabel') }}">Tabel</a>
+                        <a class="nav-link" href="{{ route('tabel') }}"><i class="fa-solid fa-table"></i> Tabel</a>
                     </li>
                 </ul>
             </div>
         </div>
-        
+
     </nav>

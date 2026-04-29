@@ -10,15 +10,14 @@
         /* Menghilangkan margin bawaan browser dan memastikan tinggi penuh */
         html,
         body {
-            height: 100%;
             margin: 0;
-            padding: 0;
+
         }
 
         /* Membuat peta memenuhi seluruh layar */
         #map {
-            height: 100vh;
-            width: 100vw;
+            height: calc(100vh - 56px); /* Mengurangi tinggi navbar jika ada */
+            width: 100%;
         }
     </style>
 @endsection
@@ -33,7 +32,7 @@
                     <h5 class="modal-title">Input Point</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form action="{{ route('points.store') }}" method="post">
+                <form action="{{ route('points.store') }}" method="post" enctype="multipart/form-data">
                     @csrf
                     <div class="modal-body">
                         <div class="mb-3">
@@ -47,6 +46,14 @@
                         <div class="mb-3">
                             <label for="geometry_point" class="form-label">Geometry</label>
                             <textarea class="form-control" id="geometry_point" name="geometry_point" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="image" class="form-label">Image</label>
+                            <input class="form-control" type="file" id="image" name="image"
+                            onchange="document.getElementById('preview-image-point').src = window.URL.createObjectURL(this.files[0])">
+                        </div>
+                        <div class="mb-3">
+                            <img src="" alt="" id="preview-image-point" class="img-thumbnail" width="400">
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -66,7 +73,7 @@
                     <h5 class="modal-title">Input Polyline</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form action="{{ route('polyline.store') }}" method="post">
+                <form action="{{ route('polyline.store') }}" method="post" enctype="multipart/form-data">
                     @csrf
                     <div class="modal-body">
                         <div class="mb-3">
@@ -81,6 +88,14 @@
                             <label for="geometry_polyline" class="form-label">Geometry</label>
                             <textarea class="form-control" id="geometry_polyline" name="geometry_polyline"
                                 rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="image" class="form-label">Image</label>
+                            <input class="form-control" type="file" id="image" name="image"
+                            onchange="document.getElementById('preview-image-polyline').src = window.URL.createObjectURL(this.files[0])">
+                        </div>
+                        <div class="mb-3">
+                            <img src="" alt="" id="preview-image-polyline" class="img-thumbnail" width="400">
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -100,7 +115,7 @@
                     <h5 class="modal-title">Input Polygon</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form action="{{ route('polygon.store') }}" method="post">
+                <form action="{{ route('polygon.store') }}" method="post" enctype="multipart/form-data">
                     @csrf
                     <div class="modal-body">
                         <div class="mb-3">
@@ -115,6 +130,14 @@
                             <label for="geometry_polygon" class="form-label">Geometry</label>
                             <textarea class="form-control" id="geometry_polygon" name="geometry_polygon"
                                 rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="image" class="form-label">Image</label>
+                            <input class="form-control" type="file" id="image" name="image"
+                            onchange="document.getElementById('preview-image-polygon').src = window.URL.createObjectURL(this.files[0])">
+                        </div>
+                        <div class="mb-3">
+                            <img src="" alt="" id="preview-image-polygon" class="img-thumbnail" width="400">
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -237,7 +260,10 @@
                 // variable popup content
                 var popup_content = "Nama: " + feature.properties.name + "<br>" +
                     "Deskripsi: " + feature.properties.description + "<br>" +
-                    "Dibuat:" + feature.properties.created_at + "<br>";
+                    "Dibuat:" + feature.properties.created_at + "<br>" +
+                    "<br><img src='{{ asset('storage/images') }}/" +
+                    feature.properties.image + "' style='max-width:100%; height:auto;'>";
+                    ;
 
                 layer.on({
                     click: function (e) {
@@ -252,55 +278,57 @@
                 points.addData(data);
                 map.addLayer(points);
             });
-        // GeoJSON Polyline
+        //POLYLINE LAYER
         var polyline = L.geoJSON(null, {
             // Style
 
             // onEachFeature
-            onEachFeature: function (feature, layer) {
+            onEachFeature: function(feature, layer) {
                 // variable popup content
-                var popup_content = "Nama: " + feature.properties.name + "<br>" +
-                    "Deskripsi: " + feature.properties.description + "<br>" +
-                    "Dibuat:" + feature.properties.created_at + "<br>";
+                var popup_content = "Nama: " + feature.properties.name +
+                    "<br>" + "Deskripsi: " + feature.properties.description +
+                    "<br>" + "Dibuat: " + feature.properties.created_at +
+                    "<br><img src='{{ asset('storage/images') }}/" +
+                    feature.properties.image + "' style='max-width:100%; height:auto;'>";
 
                 layer.on({
-                    click: function (e) {
+                    click: function(e) {
                         polyline.bindPopup(popup_content);
                     },
                 });
             },
-
         });
-        $.getJSON("{{route('geojson.polyline')}} ",
-            function (data) {
-                polyline.addData(data);
-                map.addLayer(polyline);
-            });
+
+        $.getJSON("{{ route('geojson.polyline') }}", function(data) {
+            polyline.addData(data);
+            map.addLayer(polyline);
+        });
 
         // GeoJSON Polygon
         var polygon = L.geoJSON(null, {
             // Style
 
             // onEachFeature
-            onEachFeature: function (feature, layer) {
+            onEachFeature: function(feature, layer) {
                 // variable popup content
-                var popup_content = "Nama: " + feature.properties.name + "<br>" +
-                    "Deskripsi: " + feature.properties.description + "<br>" +
-                    "Dibuat:" + feature.properties.created_at + "<br>";
+                var popup_content = "Nama: " + feature.properties.name +
+                    "<br>" + "Deskripsi: " + feature.properties.description +
+                    "<br>" + "Dibuat: " + feature.properties.created_at +
+                    "<br><img src='{{ asset('storage/images') }}/" +
+                    feature.properties.image + "' style='max-width:100%; height:auto;'>";
 
                 layer.on({
-                    click: function (e) {
+                    click: function(e) {
                         polygon.bindPopup(popup_content);
                     },
                 });
             },
-
         });
-        $.getJSON("{{route('geojson.polygon')}} ",
-            function (data) {
-                polygon.addData(data);
-                map.addLayer(polygon);
-            });
+
+        $.getJSON("{{ route('geojson.polygon') }}", function(data) {
+            polygon.addData(data);
+            map.addLayer(polygon);
+        });
 
         // Control Layer
         var baseMaps = {
