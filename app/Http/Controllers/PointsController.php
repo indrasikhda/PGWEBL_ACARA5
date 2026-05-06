@@ -2,64 +2,56 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\pointsModel;
 use Illuminate\Http\Request;
+use App\Models\PointsModel;
 
 class PointsController extends Controller
 {
-    public $point;
+    protected $points;
 
     public function __construct()
     {
-        $this->point = new pointsModel();
+        $this->points = new PointsModel();
     }
-    /**
-     * Display a listing of the resource.
-     */
+
     public function index()
     {
         //
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         //
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        // Validasi input
         $request->validate(
             [
                 'geometry_point' => 'required',
                 'name' => 'required|string|max:255',
-                'description' => 'required|string',
-                'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+                'description' => 'required',
+                'image' => 'nullable|image|mimes:jpeg,png,jpg|max:5048',
             ],
             [
                 'geometry_point.required' => 'Field geometry point harus diisi.',
-                'name.required' => 'Field name harus diisi.',
-                'name.string' => 'Field name harus berupa string.',
-                'name.max' => 'Field name tidak boleh lebih dari 255 karakter.',
-                'description.required' => 'Field description harus diisi.',
-                'description.string' => 'Field description harus berupa string.',
-                'image.image' => 'Field image harus berupa file gambar.',
-                'image.max' => 'Field image tidak boleh lebih dari 2MB.',
+                'name.required' => 'Field nama harus diisi.',
+                'name.string' => 'Field nama harus berupa string.',
+                'name.max' => 'Field nama tidak boleh lebih dari 255 karakter.',
+                'description.required' => 'Field deskripsi harus diisi.',
+                'description.string' => 'Field deskripsi harus berupa string.',
+                'image.image' => 'File harus berupa file gambar',
+                'image.mimes' => 'File gambar harus berformat jpeg, png, atau jpg',
+                'image.max' => 'File gambar tidak boleh lebih dari 5MB',
             ]
         );
 
-        // Create directory for images if it doesn't exist
+        //Create Directory for mages if it doesn't exist
         if (!is_dir('storage/images')) {
             mkdir('./storage/images', 0777);
         }
 
-        //Get the uploaded image
+        //Get the upload images
         if ($request->hasFile('image')) {
             $image = $request->file('image');
             $name_image = time() . "_point." . strtolower($image->getClientOriginalExtension());
@@ -69,50 +61,57 @@ class PointsController extends Controller
         }
 
         $data = [
-            'geom'=>$request->geometry_point,
-            'name'=>$request->name,
-            'description'=>$request->description,
-            'image'=>$name_image
+            'geom' => $request->geometry_point,
+            'name' => $request->name,
+            'description' => $request->description,
+            'image' => $name_image,
         ];
 
-        //simpan data ke database
-        if ($this->point->create($data)) {
-            //kembalikan ke halaman peta
-            return redirect()->route('peta')->with('success', 'Data Point berhasil ditambahkan!');
+        // Simpan data ke database
+        if (!$this->points->create($data)) {
+            return redirect()->route('peta')
+                ->with('error', 'Gagal Menyimpan Data Point.');
         }
 
-        return redirect()->route('peta')->with('error', 'Data Point gagal ditambahkan!');
+        return redirect()->route('peta')
+            ->with('success', 'Berhasil Menyimpan Data Point.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
         //
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, string $id)
     {
         //
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $id)
     {
-        //
+        //mencari nama file gambar
+        $image = $this->points->find($id)->image;
+
+        //menghapus file gambar jika ada
+        if ($image != null) {
+            if (file_exists('./storage/images/' . $image)) {
+                unlink('./storage/images/' . $image);
+            }
+        }
+
+        //menghapus data dari database
+        if (!$this->points->destroy($id)) {
+            return redirect()->route('peta')
+                ->with('error', 'Gagal menghapus data point.');
+        }
+
+        //kembali ke halaman peta
+        return redirect()->route('peta')
+            ->with('success', 'Data point berhasil dihapus.');
     }
 }

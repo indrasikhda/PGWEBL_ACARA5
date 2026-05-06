@@ -257,12 +257,18 @@
 
             // onEachFeature
             onEachFeature: function (feature, layer) {
+                //Route delete point
+                var routedelete = "{{ route('points.delete', ':id') }}"; routedelete = routedelete.replace(':id', feature.properties.id);
                 // variable popup content
                 var popup_content = "Nama: " + feature.properties.name + "<br>" +
                     "Deskripsi: " + feature.properties.description + "<br>" +
                     "Dibuat:" + feature.properties.created_at + "<br>" +
                     "<br><img src='{{ asset('storage/images') }}/" +
-                    feature.properties.image + "' style='max-width:100%; height:auto;'>";
+                    feature.properties.image + "' style='max-width:100%; height:auto;'>" +
+                    "<br><br>" +
+                    "<form action='"+routedelete+"' method='post'>" +'@csrf' +'@method("delete")' +
+                    "<button type='submit' class='btn btn-sm btn-danger' title='Delete Point' onclick='return confirm(`sing genah?`)''><i class='fa fa-trash'></i></button>" +
+                    "</form>"
                     ;
 
                 layer.on({
@@ -284,12 +290,19 @@
 
             // onEachFeature
             onEachFeature: function(feature, layer) {
-                // variable popup content
-                var popup_content = "Nama: " + feature.properties.name +
-                    "<br>" + "Deskripsi: " + feature.properties.description +
-                    "<br>" + "Dibuat: " + feature.properties.created_at +
+                //Route delete polyline
+                var routedelete = "{{ route('polyline.delete', ':id') }}"; routedelete = routedelete.replace(':id', feature.properties.id);
+                 // variable popup content
+                var popup_content = "Nama: " + feature.properties.name + "<br>" +
+                    "Deskripsi: " + feature.properties.description + "<br>" +
+                    "Dibuat:" + feature.properties.created_at + "<br>" +
                     "<br><img src='{{ asset('storage/images') }}/" +
-                    feature.properties.image + "' style='max-width:100%; height:auto;'>";
+                    feature.properties.image + "' style='max-width:100%; height:auto;'>" +
+                    "<br><br>" +
+                    "<form action='"+routedelete+"' method='post'>" +'@csrf' +'@method("delete")' +
+                    "<button type='submit' class='btn btn-sm btn-danger' title='Delete Polyline' onclick='return confirm(`sing genah?`)''><i class='fa fa-trash'></i></button>" +
+                    "</form>"
+                    ;
 
                 layer.on({
                     click: function(e) {
@@ -310,12 +323,19 @@
 
             // onEachFeature
             onEachFeature: function(feature, layer) {
+                //Route delete polygon
+                var routedelete = "{{ route('polygon.delete', ':id') }}"; routedelete = routedelete.replace(':id', feature.properties.id);
                 // variable popup content
-                var popup_content = "Nama: " + feature.properties.name +
-                    "<br>" + "Deskripsi: " + feature.properties.description +
-                    "<br>" + "Dibuat: " + feature.properties.created_at +
+                var popup_content = "Nama: " + feature.properties.name + "<br>" +
+                    "Deskripsi: " + feature.properties.description + "<br>" +
+                    "Dibuat:" + feature.properties.created_at + "<br>" +
                     "<br><img src='{{ asset('storage/images') }}/" +
-                    feature.properties.image + "' style='max-width:100%; height:auto;'>";
+                    feature.properties.image + "' style='max-width:100%; height:auto;'>" +
+                    "<br><br>" +
+                    "<form action='"+routedelete+"' method='post'>" +'@csrf' +'@method("delete")' +
+                    "<button type='submit' class='btn btn-sm btn-danger' title='Delete Polygon' onclick='return confirm(`sing genah?`)''><i class='fa fa-trash'></i></button>" +
+                    "</form>"
+                    ;
 
                 layer.on({
                     click: function(e) {
