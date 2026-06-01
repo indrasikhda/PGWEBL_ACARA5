@@ -85,12 +85,74 @@ class PolylinesController extends Controller
 
     public function edit(string $id)
     {
-        //
+        $polyline = $this->polyline->geojson_polylines($id);
+
+        $data=[
+            'title' => 'Edit Polyline',
+            'polyline' => $polyline,
+        ];
+        return view('map-edit-polyline', $data);
     }
 
     public function update(Request $request, string $id)
     {
-        //
+        $request->validate(
+            [
+                'geometry' => 'required',
+                'name' => 'required|string|max:255',
+                'description' => 'required',
+                'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            ],
+            [
+                'geometry_polyline.required' => 'Field geometry polyline harus diisi.',
+                'name.required' => 'Field nama harus diisi.',
+                'name.string' => 'Field nama harus berupa string.',
+                'name.max' => 'Field nama tidak boleh lebih dari 255 karakter.',
+                'description.required' => 'Field deskripsi harus diisi.',
+                'description.string' => 'Field deskripsi harus berupa string.',
+                'image.image' => 'File harus berupa file gambar',
+                'image.mimes' => 'File gambar harus berformat jpeg, png, atau jpg',
+                'image.max' => 'File gambar tidak boleh lebih dari 2MB',
+            ]
+        );
+
+        //Create Directory for mages if it doesn't exist
+        if (!is_dir('storage/images')) {
+            mkdir('./storage/images', 0777);
+        }
+
+        $image_old = $this->polyline->find($id)->image;
+
+        //Get the upload images
+        if ($request->hasFile('image')) {
+            $image = $request->file('image');
+            $name_image = time() . "_polyline." . strtolower($image->getClientOriginalExtension());
+            $image->move('storage/images', $name_image);
+            //menghapus file gambar jika ada
+        if ($image_old != null) {
+            if (file_exists('./storage/images/' . $image_old)) {
+                unlink('./storage/images/' . $image_old);
+            }
+        }
+        } else {
+            $name_image = $image_old;
+        }
+
+        $data = [
+            'geom' => $request->geometry,
+            'name' => $request->name,
+            'description' => $request->description,
+            'image' => $name_image,
+        ];
+
+        // Simpan data ke database
+        if (!$this->polyline->find($id)->update($data)) {
+            return redirect()->route('peta')
+                ->with('error', 'Gagal Memperbarui Data Polyline.');
+        }
+
+        return redirect()->route('peta')
+            ->with('success', 'Data Polyline Berhasil Diperbaharui.');
     }
 
     public function destroy(string $id)

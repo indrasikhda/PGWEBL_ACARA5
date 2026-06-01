@@ -259,6 +259,8 @@
             onEachFeature: function (feature, layer) {
                 //Route delete point
                 var routedelete = "{{ route('points.delete', ':id') }}"; routedelete = routedelete.replace(':id', feature.properties.id);
+                //Route edit point
+                var routeedit = "{{ route('point.edit', ':id') }}"; routeedit = routeedit.replace(':id', feature.properties.id);
                 // variable popup content
                 var popup_content = "Nama: " + feature.properties.name + "<br>" +
                     "Deskripsi: " + feature.properties.description + "<br>" +
@@ -266,9 +268,16 @@
                     "<br><img src='{{ asset('storage/images') }}/" +
                     feature.properties.image + "' style='max-width:100%; height:auto;'>" +
                     "<br><br>" +
+                    "<div class='row'>" +
+                    "<div class='col-md-2'>" +
                     "<form action='"+routedelete+"' method='post'>" +'@csrf' +'@method("delete")' +
                     "<button type='submit' class='btn btn-sm btn-danger' title='Delete Point' onclick='return confirm(`sing genah?`)''><i class='fa fa-trash'></i></button>" +
-                    "</form>"
+                    "</form>" +
+                    "</div>" +
+                    "<div class='col-md-2'>" +
+                    "<a href='"+routeedit+"' class='btn btn-warning btn-sm' title='Edit Point'><i class='far fa-edit'></i></a>" +
+                    "</div>" +
+                    "</div>"
                     ;
 
                 layer.on({
@@ -292,6 +301,8 @@
             onEachFeature: function(feature, layer) {
                 //Route delete polyline
                 var routedelete = "{{ route('polyline.delete', ':id') }}"; routedelete = routedelete.replace(':id', feature.properties.id);
+                //Route edit polyline
+                var routeedit = "{{ route('polyline.edit', ':id') }}"; routeedit = routeedit.replace(':id', feature.properties.id);
                  // variable popup content
                 var popup_content = "Nama: " + feature.properties.name + "<br>" +
                     "Deskripsi: " + feature.properties.description + "<br>" +
@@ -299,9 +310,16 @@
                     "<br><img src='{{ asset('storage/images') }}/" +
                     feature.properties.image + "' style='max-width:100%; height:auto;'>" +
                     "<br><br>" +
+                    "<div class='row'>" +
+                    "<div class='col-md-2'>" +
                     "<form action='"+routedelete+"' method='post'>" +'@csrf' +'@method("delete")' +
                     "<button type='submit' class='btn btn-sm btn-danger' title='Delete Polyline' onclick='return confirm(`sing genah?`)''><i class='fa fa-trash'></i></button>" +
-                    "</form>"
+                    "</form>" +
+                    "</div>" +
+                    "<div class='col-md-2'>" +
+                    "<a href='"+routeedit+"' class='btn btn-warning btn-sm' title='Edit Polyline'><i class='far fa-edit'></i></a>" +
+                    "</div>" +
+                    "</div>"
                     ;
 
                 layer.on({
@@ -325,6 +343,8 @@
             onEachFeature: function(feature, layer) {
                 //Route delete polygon
                 var routedelete = "{{ route('polygon.delete', ':id') }}"; routedelete = routedelete.replace(':id', feature.properties.id);
+                //Route edit polygon
+                var routeedit = "{{ route('polygon.edit', ':id') }}"; routeedit = routeedit.replace(':id', feature.properties.id);
                 // variable popup content
                 var popup_content = "Nama: " + feature.properties.name + "<br>" +
                     "Deskripsi: " + feature.properties.description + "<br>" +
@@ -332,9 +352,16 @@
                     "<br><img src='{{ asset('storage/images') }}/" +
                     feature.properties.image + "' style='max-width:100%; height:auto;'>" +
                     "<br><br>" +
+                    "<div class='row'>" +
+                    "<div class='col-md-2'>" +
                     "<form action='"+routedelete+"' method='post'>" +'@csrf' +'@method("delete")' +
-                    "<button type='submit' class='btn btn-sm btn-danger' title='Delete Polygon' onclick='return confirm(`sing genah?`)''><i class='fa fa-trash'></i></button>" +
-                    "</form>"
+                    "<button type='submit' class='btn btn-sm btn-danger' title='Delete Point' onclick='return confirm(`sing genah?`)''><i class='fa fa-trash'></i></button>" +
+                    "</form>" +
+                    "</div>" +
+                    "<div class='col-md-2'>" +
+                    "<a href='"+routeedit+"' class='btn btn-warning btn-sm' title='Edit Point'><i class='far fa-edit'></i></a>" +
+                    "</div>" +
+                    "</div>"
                     ;
 
                 layer.on({

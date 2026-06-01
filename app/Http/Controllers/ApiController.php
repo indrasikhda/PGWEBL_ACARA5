@@ -30,10 +30,32 @@ class ApiController extends Controller
             JSON_NUMERIC_CHECK
         );
     }
+    public function geojsonPoint($id): JsonResponse
+    {
+        $point = $this->points->geojson_point($id);
+
+        return response()->json(
+            $point,
+            200,
+            [],
+            JSON_NUMERIC_CHECK
+        );
+    }
 
     public function geojsonPolyline(): JsonResponse
     {
         $polyline = $this->polyline->geojson_polyline();
+
+        return response()->json(
+            $polyline,
+            200,
+            [],
+            JSON_NUMERIC_CHECK
+        );
+    }
+    public function geojsonPolylines($id): JsonResponse
+    {
+        $polyline = $this->polyline->geojson_polyline($id);
 
         return response()->json(
             $polyline,
@@ -53,4 +75,16 @@ class ApiController extends Controller
             JSON_NUMERIC_CHECK
         );
     }
+    public function geojsonPolygons($id): JsonResponse
+    {
+        $polygon = $this->polygon->geojson_polygon($id);
+
+        return response()->json(
+            $polygon,
+            200,
+            [],
+            JSON_NUMERIC_CHECK
+        );
+    }
+
 }

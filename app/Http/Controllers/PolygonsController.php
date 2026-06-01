@@ -83,12 +83,74 @@ class PolygonsController extends Controller
 
     public function edit(string $id)
     {
-        //
+        $polygon = $this->polygon->geojson_polygons($id);
+
+        $data=[
+            'title' => 'Edit Polygon',
+            'polygon' => $polygon,
+        ];
+        return view('map-edit-polygon', $data);
     }
 
     public function update(Request $request, string $id)
     {
-        //
+        $request->validate(
+            [
+                'geometry' => 'required',
+                'name' => 'required|string|max:255',
+                'description' => 'required',
+                'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            ],
+            [
+                'geometry_polygon.required' => 'Field geometry polygon harus diisi.',
+                'name.required' => 'Field name harus diisi.',
+                'name.string' => 'Field name harus berupa string.',
+                'name.max' => 'Field name tidak boleh lebih dari 255 karakter.',
+                'description.required' => 'Field description harus diisi.',
+                'description.string' => 'Field description harus berupa string.',
+                'image.image' => 'File harus berupa file gambar',
+                'image.mimes' => 'File gambar harus berformat jpeg, png, atau jpg',
+                'image.max' => 'File gambar tidak boleh lebih dari 2MB',
+            ]
+        );
+
+        //Create Directory for mages if it doesn't exist
+        if (!is_dir('storage/images')) {
+            mkdir('./storage/images', 0777);
+        }
+
+        $image_old = $this->polygon->find($id)->image;
+
+        //Get the upload images
+        if ($request->hasFile('image')) {
+            $image = $request->file('image');
+            $name_image = time() . "_polygon." . strtolower($image->getClientOriginalExtension());
+            $image->move('storage/images', $name_image);
+            //menghapus file gambar jika ada
+        if ($image_old != null) {
+            if (file_exists('./storage/images/' . $image_old)) {
+                unlink('./storage/images/' . $image_old);
+            }
+        }
+        } else {
+            $name_image = $image_old;
+        }
+
+        $data = [
+            'geom' => $request->geometry,
+            'name' => $request->name,
+            'description' => $request->description,
+            'image' => $name_image,
+        ];
+
+        // Simpan data ke database
+        if (!$this->polygon->find($id)->update($data)) {
+            return redirect()->route('peta')
+                ->with('error', 'Gagal Memperbarui Data Polygon.');
+        }
+
+        return redirect()->route('peta')
+            ->with('success', 'Data Polygon Berhasil Diperbaharui.');
     }
 
     public function destroy(string $id)
